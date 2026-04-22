@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冰島自駕行程</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAFAF8;color:#1a1a1a;padding:16px;max-width:700px;margin:0 auto}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:0;background:#FAFAF8;padding:10px 0 8px;z-index:10;border-bottom:1px solid #E5E3DC}
+.nav-btn{padding:5px 13px;font-size:12px;border-radius:99px;border:1px solid #E5E3DC;background:#fff;color:#5F5E5A;cursor:pointer;font-weight:500}
+.nav-btn.active{background:#3C3489;color:#EEEDFE;border-color:#3C3489}
+.nav-btn.memo-btn.active{background:#854F0B;color:#FAEEDA;border-color:#854F0B}
+.page{display:none}.page.show{display:block}
+
+/* ── Memo ── */
+.memo-header{background:#3C3489;border-radius:12px;padding:18px 20px;margin-bottom:16px;color:#EEEDFE}
+.memo-header h2{font-size:16px;font-weight:500;margin-bottom:4px}
+.memo-header p{font-size:11px;opacity:.75}
+.section{background:#fff;border:1px solid #E5E3DC;border-radius:12px;padding:16px;margin-bottom:12px}
+.sec-title{font-size:13px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.grp-label{font-size:11px;font-weight:500;color:#854F0B;background:#FAEEDA;border:1px solid #FAC775;border-radius:6px;padding:3px 8px;display:inline-block;margin-bottom:8px}
+.ci{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid #F1EFE8}
+.ci:last-child{border-bottom:none}
+.cb{width:16px;height:16px;border:1.5px solid #D3D1C7;border-radius:4px;flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cb.on{background:#3C3489;border-color:#3C3489}
+.cb.on::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+.ct{font-size:12px;line-height:1.5;flex:1}
+.ct .cn{font-weight:500;display:block}
+.ct .note{font-size:11px;color:#5F5E5A;margin-top:1px}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.b-red{background:#FCEBEB;color:#A32D2D;border:1px solid #F09595}
+.b-amb{background:#FAEEDA;color:#854F0B;border:1px solid #FAC775}
+.b-blu{background:#E6F1FB;color:#185FA5;border:1px solid #B5D4F4}
+.b-grn{background:#E1F5EE;color:#0F6E56;border:1px solid #9FE1CB}
+.bk-item{padding:8px 0;border-bottom:1px solid #F1EFE8;display:flex;flex-direction:column;gap:3px}
+.bk-item:last-child{border-bottom:none}
+.bk-name{font-size:12px;font-weight:500}
+.bk-detail{font-size:11px;color:#5F5E5A;line-height:1.5}
+.price-tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:99px;background:#E1F5EE;color:#0F6E56;border:1px solid #9FE1CB;margin-top:2px}
+.info-box{background:#F1EFE8;border:1px solid #D3D1C7;border-radius:8px;padding:10px 12px;font-size:12px;color:#5F5E5A;line-height:1.7}
+.info-box strong{color:#1a1a1a}
+
+/* ── Itinerary ── */
+.day-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:4px 11px;font-size:12px;border-radius:99px;border:1px solid #E5E3DC;background:#fff;color:#5F5E5A;cursor:pointer}
+.tab.updated{border-color:#1D9E75;color:#0F6E56}
+.tab.active{background:#3C3489;color:#EEEDFE;border-color:#3C3489;font-weight:500}
+.tab.updated.active{background:#0F6E56;color:#E1F5EE;border-color:#0F6E56}
+.card{background:#fff;border:1px solid #E5E3DC;border-radius:12px;padding:16px;display:none}
+.card.show{display:block}
+.day-title{font-size:15px;font-weight:500;margin-bottom:3px}
+.day-meta{font-size:12px;color:#5F5E5A;margin-bottom:14px}
+.new-badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:99px;background:#E1F5EE;color:#0F6E56;border:1px solid #9FE1CB;margin-left:6px;vertical-align:middle}
+.dual-badge{background:#FAEEDA;color:#854F0B;border-color:#FAC775}
+
+/* Stops */
+.stops{display:flex;flex-direction:column}
+.stop{display:flex;gap:11px;position:relative}
+.stop:not(:last-child)::after{content:'';position:absolute;left:11px;top:26px;bottom:-4px;width:1px;background:#E5E3DC}
+.dot{width:23px;height:23px;border-radius:50%;flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.d-p{background:#EEEDFE;color:#3C3489}.d-t{background:#E1F5EE;color:#0F6E56}
+.d-a{background:#FAEEDA;color:#854F0B}.d-c{background:#FAECE7;color:#993C1D}
+.sinfo{padding-bottom:13px;flex:1;min-width:0}
+.time-badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:99px;background:#F1EFE8;border:1px solid #D3D1C7;color:#5F5E5A;margin-bottom:4px}
+.sname-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:2px;flex-wrap:wrap}
+.sname-block{flex:1;min-width:0}
+.sname{font-size:13px;font-weight:500;display:block}
+.sname-en{font-size:11px;color:#5F5E5A;display:block;margin-top:1px}
+.map-btn{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 8px;border-radius:99px;background:#E6F1FB;color:#185FA5;text-decoration:none;border:1px solid #B5D4F4;flex-shrink:0;white-space:nowrap;margin-top:2px}
+.sdesc{font-size:12px;color:#5F5E5A;line-height:1.55;margin-bottom:4px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid #E5E3DC;color:#5F5E5A}
+.tag.hl{background:#FAEEDA;color:#854F0B;border-color:#FAC775}
+.tip{background:#F4F3FE;border:1px solid #D3D1C7;border-left:3px solid #534AB7;border-radius:0 8px 8px 0;padding:9px 13px;margin-top:11px;font-size:12px;color:#5F5E5A;line-height:1.6}
+.tip strong{color:#1a1a1a}
+
+/* D9 options */
+.opt-tabs{display:flex;gap:8px;margin-bottom:12px}
+.opt-btn{flex:1;padding:8px;font-size:12px;border-radius:8px;border:1px solid #E5E3DC;background:#F1EFE8;color:#5F5E5A;cursor:pointer;text-align:center}
+.opt-btn.active{background:#3C3489;color:#EEEDFE;border-color:#3C3489;font-weight:500}
+.opt-btn.b.active{background:#0F6E56;color:#E1F5EE;border-color:#0F6E56}
+.opt-panel{display:none}.opt-panel.show{display:block}
+.opt-label{font-size:11px;color:#5F5E5A;margin-bottom:10px;padding:6px 10px;background:#F1EFE8;border-radius:6px;border:1px solid #D3D1C7}
+
+/* ── Restaurants inside day card ── */
+.rest-block{margin-top:14px;border-top:1px dashed #E5E3DC;padding-top:12px}
+.rest-block-title{font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.rc{background:#FAFAF8;border:1px solid #E5E3DC;border-radius:8px;padding:10px 12px;margin-bottom:7px}
+.rc:last-child{margin-bottom:0}
+.rc-name{font-size:12px;font-weight:500;margin-bottom:1px}
+.rc-en{font-size:10px;color:#888;margin-bottom:4px}
+.rc-desc{font-size:11px;color:#5F5E5A;line-height:1.55;margin-bottom:5px}
+.rc-meta{display:flex;gap:5px;flex-wrap:wrap}
+.rt{font-size:10px;padding:1px 7px;border-radius:99px;border:1px solid #E5E3DC;color:#5F5E5A}
+.rt.star{background:#FAEEDA;color:#854F0B;border-color:#FAC775}
+.rt.budget{background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB}
+.rt.booking{background:#E6F1FB;color:#185FA5;border-color:#B5D4F4}
+.smkt{background:#F1EFE8;border:1px solid #D3D1C7;border-radius:7px;padding:8px 11px;margin-top:7px;font-size:11px;color:#5F5E5A;line-height:1.6}
+.smkt strong{color:#1a1a1a}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="nav-btn memo-btn active" onclick="showPage('memo')">📋 出發備忘</button>
+  <button class="nav-btn" onclick="showPage('itinerary')">🗺 行程 + 餐廳</button>
+</div>
+
+<!-- ══ PAGE 1: 備忘錄 ══ -->
+<div class="page show" id="page-memo">
+<div class="memo-header"><h2>出發前備忘錄</h2><p>冰島自駕行程 · 6月29日—7月8日 · 出發前必讀</p></div>
+
+<div class="section">
+  <div class="sec-title">🔖 必須預先訂購／預約</div>
+  <div style="margin-bottom:14px">
+    <div class="grp-label">⚡ 立即預訂（名額極少）</div>
+    <div class="bk-item">
+      <div class="bk-name">藍湖温泉 Blue Lagoon <span class="badge b-red">立即訂</span></div>
+      <div class="bk-detail">旺季7月常提前數週爆滿。訂 Comfort 套餐（含毛巾、矽泥面膜、飲品）。時段選D1（6月29日）10:00。<br>官網：bluelagoon.com</div>
+      <span class="price-tag">$90–110 USD / 人</span>
+    </div>
+    <div class="bk-item">
+      <div class="bk-name">Inside the Volcano — Þríhnúkagígur <span class="badge b-red">立即訂</span></div>
+      <div class="bk-detail">全球唯一火山內部探險，每日班次極少，7月名額搶手。選D9（7月7日）09:00場（如選方案B）。<br>官網：insidethevolcano.com</div>
+      <span class="price-tag">~$400 USD / 人</span>
+    </div>
+    <div class="bk-item">
+      <div class="bk-name">冰川健行 Skaftafell <span class="badge b-red">立即訂</span></div>
+      <div class="bk-detail">推薦 Icelandic Mountain Guides 或 Glacier Guides，選 Blue Ice 或 Glacier Hike 路線。選D4（7月2日）09:30場。<br>官網：mountainguides.is</div>
+      <span class="price-tag">$70–100 USD / 人</span>
+    </div>
+  </div>
+  <div style="margin-bottom:14px">
+    <div class="grp-label">📅 出發前2週訂</div>
+    <div class="bk-item">
+      <div class="bk-name">胡薩維克賞鯨 Húsavík <span class="badge b-amb">2週前</span></div>
+      <div class="bk-detail">推薦 North Sailing（傳統木船）。選D7（7月5日）11:00場。官網：northsailing.is</div>
+      <span class="price-tag">$80–100 USD / 人</span>
+    </div>
+    <div class="bk-item">
+      <div class="bk-name">Silfra 裂縫浮潛（可選）<span class="badge b-amb">2週前</span></div>
+      <div class="bk-detail">Þingvellir 板塊裂縫浮潛，水溫2°C，穿乾式潛水衣。選D2（6月30日）早上場。<br>官網：arcticadventures.is</div>
+      <span class="price-tag">$100–130 USD / 人</span>
+    </div>
+    <div class="bk-item">
+      <div class="bk-name">租車 4WD SUV <span class="badge b-amb">盡快訂</span></div>
+      <div class="bk-detail">推薦 Hertz、Europcar 或 Lagoon Car Rental。必加全險（SCDW + 砂石險 SAAP + 火山灰險 WAIV）。</div>
+      <span class="price-tag">$80–150 USD / 天</span>
+    </div>
+    <div class="bk-item">
+      <div class="bk-name">米湖天然温泉浴場 <span class="badge b-blu">可現場</span></div>
+      <div class="bk-detail">無需提前訂亦可入場，但旺季建議預購。選D6（7月4日）20:00。官網：myvatnnaturebaths.is</div>
+      <span class="price-tag">~$35 USD / 人</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">🎒 必備裝備清單 <span style="font-size:11px;font-weight:400;color:#5F5E5A">（點擊打勾）</span></div>
+  <div style="margin-bottom:12px">
+    <div class="grp-label">👕 衣物</div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">防水外套／雨衣</span><span class="note">瀑布參觀必備，冰島天氣多變，全程最重要裝備</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">防水行山褲</span><span class="note">冰川健行及戶外活動需要</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">保暖底層衣物 × 3–4套</span><span class="note">6月底早晚溫差大（約5–12°C），洋蔥式穿法</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">防水行山鞋（必備）</span><span class="note">冰川健行、黑沙灘、地熱區地面濕滑，普通波鞋不足</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">毛帽 + 手套</span><span class="note">冰川及北部地區風大，即使夏季仍需要</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">泳衣 × 2</span><span class="note">藍湖、米湖温泉需用，備多一套</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">遮光眼罩</span><span class="note">極晝白夜，凌晨2點仍有陽光，沒眼罩無法入睡</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">太陽眼鏡</span><span class="note">極晝陽光強烈，全日照射</span></div></div>
+  </div>
+  <div style="margin-bottom:12px">
+    <div class="grp-label">🧴 個人護理</div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">護髮素（大支）</span><span class="note">藍湖矽土令頭髮嚴重打結，泡湯後必用大量護髮素</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">防曬霜 SPF50+</span><span class="note">極晝陽光長時間照射，日曬量遠超想像</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">唇膏（含SPF）</span><span class="note">冰島風大乾燥，嘴唇容易爆裂</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">防蚊頭套 Head Net</span><span class="note">米湖（D6）蚊子密集如雲，可在冰島買，但建議帶備</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">暈車藥</span><span class="note">東峽灣及斯奈山半島山路蜿蜒，容易暈車</span></div></div>
+  </div>
+  <div style="margin-bottom:12px">
+    <div class="grp-label">📱 電子 & 導航</div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">冰島 SIM 卡</span><span class="note">機場即買（Nova 或 Síminn），選有數據計劃</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">下載 maps.me 離線地圖</span><span class="note">東峽灣山區手機訊號極弱，離線地圖救命</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">行動電源（大容量）</span><span class="note">全日戶外，手機導航耗電快，備車充</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">相機 + 備用記憶卡</span><span class="note">景色多，備多一張記憶卡</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">下載 vedur.is App</span><span class="note">冰島官方氣象局，含火山活動警報，每日必查</span></div></div>
+  </div>
+  <div>
+    <div class="grp-label">🧳 雜項</div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">快乾毛巾</span><span class="note">温泉浴場自備毛巾可省租借費</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">防水袋／乾燥袋</span><span class="note">保護手機及相機免受瀑布水霧浸濕</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">折疊購物袋</span><span class="note">冰島超市索取膠袋需另付費</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">旅行保險（含醫療+緊急撤離）</span><span class="note">冰島醫療費昂貴，野外活動多，必須投保。確認涵蓋冰川健行及賞鯨</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">信用卡（Visa / Mastercard）</span><span class="note">冰島幾乎全面無現金，連停車費都用卡或App</span></div></div>
+    <div class="ci"><div class="cb" onclick="tog(this)"></div><div class="ct"><span class="cn">基本調味料（自煮用）</span><span class="note">部分民宿有廚房，帶備鹽、油、醬油可煮簡單餸菜</span></div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">🛒 超市補給建議</div>
+  <div class="info-box">
+    <p style="margin-bottom:6px"><strong>Bonus 超市</strong>（黃色豬仔標誌）— 全冰島最平，D1 落機後即補貨，雷市及各大城鎮均有。</p>
+    <p style="margin-bottom:6px"><strong>Kronan</strong> — 第二平，假日亦照常營業，分店較多。</p>
+    <p style="margin-bottom:6px"><strong>Nettó</strong> — 東部（Egilsstaðir）及北部（Akureyri）有分店。</p>
+    <p style="margin-bottom:6px"><strong>必買食材：</strong>Skyr 乳酪、麵包、煙三文魚、即食湯、燕麥、水果、零食。</p>
+    <p><strong>注意：</strong>週日部分超市關門，建議週六補貨。斯奈山半島沿途超市極少，D7 在阿克雷里補齊兩日食材。</p>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE 2: 行程 + 餐廳 ══ -->
+<div class="page" id="page-itinerary">
+<div class="day-tabs" id="tabs"></div>
+<div id="cards"></div>
+</div>
+
+<script>
+function showPage(p){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('show')});
+  document.querySelectorAll('.nav-btn').forEach(function(x){x.classList.remove('active')});
+  document.getElementById('page-'+p).classList.add('show');
+  document.querySelectorAll('.nav-btn')[p==='memo'?0:1].classList.add('active');
+  window.scrollTo(0,0);
+}
+function tog(el){el.classList.toggle('on')}
+function mu(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+
+function stopHTML(s){
+  var hl=['魯冰花','世界唯一','季節限定'];
+  return '<div class="stop"><div class="dot '+s.dot+'">'+s.icon+'</div><div class="sinfo">'
+    +'<div class="time-badge">'+s.time+'</div>'
+    +'<div class="sname-row"><div class="sname-block">'
+    +'<span class="sname">'+s.zh+(s.isNew?'<span class="new-badge">新增</span>':'')+'</span>'
+    +'<span class="sname-en">'+s.en+'</span></div>'
+    +'<a class="map-btn" href="'+mu(s.q)+'" target="_blank">📍 地圖</a></div>'
+    +'<div class="sdesc">'+s.desc+'</div>'
+    +'<div class="tags">'+s.tags.map(function(t){return '<span class="tag'+(hl.indexOf(t)>=0?' hl':'')+'">'+ t+'</span>'}).join('')+'</div>'
+    +'</div></div>';
+}
+
+function restHTML(rests, smkt){
+  var html='<div class="rest-block"><div class="rest-block-title">🍽 當日餐廳推介</div>';
+  rests.forEach(function(r){
+    html+='<div class="rc"><div class="rc-name">'+r.name+(r.star?'<span class="badge b-amb" style="margin-left:5px">🌟 '+r.star+'</span>':'')+'</div>'
+      +'<div class="rc-en">'+r.en+'</div>'
+      +'<div class="rc-desc">'+r.desc+'</div>'
+      +'<div class="rc-meta">'
+      +(r.price?'<span class="rt budget">'+r.price+'</span>':'')
+      +(r.booking?'<span class="rt booking">建議訂座</span>':'')
+      +r.tags.map(function(t){return '<span class="rt">'+t+'</span>'}).join('')
+      +'</div></div>';
+  });
+  if(smkt) html+='<div class="smkt"><strong>自煮貼士：</strong>'+smkt+'</div>';
+  html+='</div>';
+  return html;
+}
+
+var data=[
+ {tab:'D1',title:'Day 1  抵達·雷克雅未克  Reykjavík',meta:'6月29日 · 07:50落機，半天行程',
+  stops:[
+   {zh:'凱夫拉維克國際機場',en:'Keflavík International Airport',time:'07:50–09:30',icon:'✈',desc:'通關取車，Bonus 超市補給，比市區平30–40%',dot:'d-p',tags:['取車','補給'],q:'Keflavik International Airport Iceland'},
+   {zh:'藍湖温泉',en:'Blue Lagoon',time:'10:00–13:00',icon:'♨',desc:'機場15分鐘車程，落機直接泡。Comfort 套餐含毛巾+飲品，約$90–110 USD/人，必須提前預訂',dot:'d-t',tags:['溫泉','必去'],q:'Blue Lagoon Iceland'},
+   {zh:'雷克雅未克市區',en:'Reykjavík City Centre',time:'14:30–18:00',icon:'★',desc:'Hallgrímskirkja 教堂、Rainbow Street、Laugavegur 購物街',dot:'d-a',tags:['城市','文化'],q:'Hallgrímskirkja Reykjavik Iceland'},
+  ],
+  tip:'藍湖 D1 去最聰明：機場近、泡完精神好、不佔環島景點日。務必提前至少2週網上訂位。',
+  rests:[
+   {name:'Messinn 魚鍋',en:'Messinn Restaurant · 市中心',star:'強烈推薦',desc:'雷市最出名鐵鍋海鮮餐廳，各式魚類鐵鍋（Skillet）現煮上桌。龍利魚、鱈魚、北極紅點鮭輪流點，配麵包蘸汁，鮮味十足。D1 晚餐首選。',price:'$35–50 USD/人',booking:true,tags:['海鮮','晚餐']},
+   {name:'Bæjarins Beztu Pylsur 熱狗攤',en:'碼頭旁 · 1937年開業',star:'地標級',desc:'比爾·克林頓訪冰島時專程光顧。冰島羊肉熱狗配炸洋蔥、芥末醬及特製蛋黃醬，一條 $3 USD，係最平最地道的冰島小食。',price:'$3 USD/條',booking:false,tags:['街頭小食','隨時']},
+   {name:'Reykjavik Roasters 咖啡',en:'多間分店',desc:'冰島最受推崇精品咖啡館，自家烘焙，早上行程前補充能量首選。',price:'$8–12 USD/位',booking:false,tags:['咖啡','早餐']},
+  ],
+  smkt:'南岸沿途超市稀少，D1 在 Bonus 備好三文治、水果及零食，方便D3全日外出使用。'},
+
+ {tab:'D2',title:'Day 2  黃金圈  Golden Circle',meta:'6月30日 · 經典必玩',
+  stops:[
+   {zh:'辛格韋德利國家公園',en:'Þingvellir National Park',time:'08:00–10:00',icon:'◈',desc:'美洲+歐亞板塊裂縫，世界遺產。Silfra 裂縫浮潛需提前訂',dot:'d-p',tags:['地質','UNESCO'],q:'Þingvellir National Park Iceland'},
+   {zh:'蓋錫爾間歇泉區',en:'Geysir Geothermal Area',time:'10:30–11:30',icon:'♨',desc:'Strokkur 每5–10分鐘噴發，免費觀賞',dot:'d-c',tags:['地熱'],q:'Geysir geothermal area Iceland'},
+   {zh:'黃金瀑布',en:'Gullfoss',time:'12:00–13:00',icon:'~',desc:'雙層瀑布震撼全場，霧氣打臉，雨衣要穿',dot:'d-t',tags:['瀑布'],q:'Gullfoss waterfall Iceland'},
+   {zh:'克里蘇維克火山口湖',en:'Kerið Crater Lake',time:'14:00–14:45',icon:'O',desc:'紅黑火山口 + 藍綠湖水，入場約800 ISK',dot:'d-a',tags:['火山','打卡'],q:'Kerið crater lake Iceland'},
+  ],
+  tip:'黃金圈建議早上7:30出發。返程可順道去 Reykjadalur 天然溫泉河（免費，需步行45分鐘上山）。',
+  rests:[
+   {name:'Gullfoss Café',en:'黃金瀑布旁',desc:'瀑布旁咖啡館，供應熱湯、三文治及輕食。行山後補充能量首選，份量足夠。',price:'$15–20 USD/人',booking:false,tags:['午餐','輕食']},
+   {name:'Geysir Center 餐廳',en:'蓋錫爾間歇泉區',desc:'觀看噴發後可在此用餐，供應冰島傳統羊肉湯（Kjötsúpa）及漢堡，價格合理。',price:'$15–20 USD/人',booking:false,tags:['午餐']},
+  ],
+  smkt:'D2 沿途咖啡館選擇尚算充足，備好零食及飲水即可，主要景點都有小食亭。'},
+
+ {tab:'D3',updated:true,title:'Day 3  南岸西段  South Coast West',meta:'7月1日 · 瀑布 + 魯冰花',
+  stops:[
+   {zh:'塞里雅蘭瀑布',en:'Seljalandsfoss',time:'09:00–10:00',icon:'~',desc:'可繞進瀑布背後行走，穿雨衣必備。旁邊 Gljúfrabúi 隱藏瀑布要鑽進峽縫才能見到',dot:'d-t',tags:['瀑布','必去'],q:'Seljalandsfoss waterfall Iceland'},
+   {zh:'魯冰花海（1號公路沿途）',en:'Lupine Fields along Route 1',time:'10:30–11:00',icon:'❀',isNew:true,desc:'6月底至7月初盛開旺季，沿1號公路 Skógafoss 前後路段兩旁大片紫色魯冰花田，停車即影',dot:'d-t',tags:['魯冰花','季節限定','打卡'],q:'Lupine fields South Iceland Route 1'},
+   {zh:'斯科加瀑布',en:'Skógafoss',time:'11:00–12:00',icon:'~',desc:'62米高，夏季常見雙彩虹。左側石階可爬上瀑布頂',dot:'d-t',tags:['瀑布','彩虹'],q:'Skógafoss waterfall Iceland'},
+   {zh:'迪霍拉里海岬',en:'Dyrhólaey',time:'13:30–14:30',icon:'^',desc:'天然玄武岩石拱 + 黑沙海岸全景。6–7月可見海鸚 puffin',dot:'d-c',tags:['海岸','海鸚'],q:'Dyrhólaey Iceland'},
+   {zh:'雷尼斯菲亞拉黑沙灘',en:'Reynisfjara Black Sand Beach',time:'15:00–16:00',icon:'~',desc:'玄武岩柱群 + 黑沙。海浪極危險，永遠不要靠近水邊',dot:'d-p',tags:['地質','打卡','危險'],q:'Reynisfjara black sand beach Iceland'},
+  ],
+  tip:'魯冰花盛開期6月中至7月中，你去的時間剛好係旺季。Skógafoss 前後路段花田最密，紫色花海配瀑布背景非常靚。',
+  rests:[
+   {name:'Skógar Folk Museum 咖啡館',en:'斯科加瀑布旁',desc:'供應冰島傳統羊肉湯（Kjötsúpa）、三文治及熱飲，爬完石階後補給首選。',price:'$15–20 USD/人',booking:false,tags:['午餐','傳統湯']},
+   {name:'Halldórskaffi',en:'Vík 小鎮',desc:'黑沙灘附近 Vík 小鎮地道餐廳，烤羊腿、炸鱈魚薯條、魚湯。D3 宿 Vík 推薦光顧。',price:'$25–35 USD/人',booking:false,tags:['晚餐','家常菜']},
+  ],
+  smkt:'D3 出發前在雷市 Bonus 備好三文治及零食作午餐，南岸沿途超市稀少，省下時間用於景點。'},
+
+ {tab:'D4',title:'Day 4  冰川王國  Glacier Zone',meta:'7月2日 · Skaftafell + 傑古沙龍',
+  stops:[
+   {zh:'斯卡夫塔費爾冰川健行',en:'Skaftafell / Vatnajökull NP',time:'09:30–13:00',icon:'*',desc:'歐洲最大冰川，冰川徒步 tour 約3小時，$70–100 USD/人，必須提前預訂',dot:'d-p',tags:['冰川','健行','必去'],q:'Skaftafell Vatnajokull National Park Iceland'},
+   {zh:'傑古沙龍冰湖',en:'Jökulsárlón Glacier Lagoon',time:'14:00–16:00',icon:'*',desc:'漂浮冰山倒影如鏡。可乘坐水陸兩棲船（$50 USD）近距離觀賞',dot:'d-t',tags:['冰湖','必去'],q:'Jökulsárlón glacier lagoon Iceland'},
+   {zh:'鑽石海灘',en:'Diamond Beach',time:'16:00–17:00',icon:'◆',desc:'透明冰塊沖上黑沙，逆光拍攝效果魔幻。距冰湖步行5分鐘',dot:'d-a',tags:['打卡'],q:'Diamond Beach Iceland Jokulsarlon'},
+  ],
+  tip:'D4 宿 Höfn 強烈推薦！Höfn 係冰島龍蝦之都，晚餐去 Pakkhús 食龍蝦，係全行程最值得的一頓飯之一。',
+  rests:[
+   {name:'Pakkhús 龍蝦餐廳',en:'Höfn 小鎮 · 冰島龍蝦之都',star:'冰島特色必試',desc:'Höfn 出產的冰島海螯蝦（Langoustine）鮮甜無比，全冰島最正宗。烤龍蝦配蒜蓉牛油，鮮味爆棚。如D4宿Höfn，這頓晚餐係全行程最值得的一餐之一。',price:'$50–70 USD/人',booking:true,tags:['晚餐','龍蝦']},
+   {name:'冰湖咖啡車',en:'Jökulsárlón 停車場旁',desc:'流動咖啡車，熱朱古力、三文治及雪糕。冰天雪地中喝杯熱飲係種享受。',price:'$10–15 USD/人',booking:false,tags:['輕食','下午茶']},
+  ],
+  smkt:'冰川健行後消耗大，備好高能量零食（堅果、朱古力棒）在行程中補充，Skaftafell 遊客中心有自動販賣機。'},
+
+ {tab:'D5',title:'Day 5  東峽灣  East Fjords',meta:'7月3日 · 慢駕峽灣公路',
+  stops:[
+   {zh:'法國人峽灣',en:'Fáskrúðsfjörður',time:'10:30–11:30',icon:'◈',desc:'昔日法國漁民聚居地，路牌仍有法文，有法冰文化博物館',dot:'d-a',tags:['歷史','小鎮'],q:'Fáskrúðsfjörður Iceland'},
+   {zh:'迪優匹沃古爾鳥蛋裝置',en:'Eggin í Gleðivík, Djúpivogur',time:'12:30–13:15',icon:'O',desc:'34隻鳥蛋雕塑沿海岸排列，有趣打卡點',dot:'d-c',tags:['藝術','海岸'],q:'Eggin í Gleðivík Djúpivogur Iceland'},
+   {zh:'斯托克斯內斯黑沙山景',en:'Stokksnes / Vestrahorn',time:'14:30–16:00',icon:'^',desc:'黑沙灘配 Vestrahorn 山峰，最上鏡景點之一，入場費約1000 ISK',dot:'d-p',tags:['打卡','風景'],q:'Stokksnes Vestrahorn Iceland'},
+   {zh:'埃伊爾斯塔濟',en:'Egilsstaðir',time:'17:30–',icon:'★',desc:'東部最大城，補給住宿',dot:'d-t',tags:['住宿','補給'],q:'Egilsstaðir Iceland'},
+  ],
+  tip:'東峽灣公路實際行駛時間比 GPS 顯示長1.5倍。下載離線地圖（maps.me）防止山區沒訊號。',
+  rests:[
+   {name:'Café Nielsen',en:'Egilsstaðir · 百年歷史木屋',star:'強烈推薦',desc:'東部最值得去的餐廳，設於百年歷史木屋內，環境充滿懷舊氣息。供應鱒魚、羊肉、野菌燉飯，食材新鮮，份量大，係東部最具代表性的晚餐。',price:'$35–50 USD/人',booking:true,tags:['晚餐','傳統冰島菜']},
+   {name:'Við Lónið 咖啡館',en:'Djúpivogur 鳥蛋裝置旁',desc:'自製蛋糕、三文治及咖啡，邊欣賞峽灣景色邊休息，午餐輕食之選。',price:'$12–18 USD/人',booking:false,tags:['午餐','咖啡']},
+  ],
+  smkt:'Egilsstaðir 有 Nettó 超市，D5 晚在此補齊 D6 食材，往北路段超市極少。'},
+
+ {tab:'D6',title:'Day 6  北部米湖  Lake Mývatn',meta:'7月4日 · 地熱火星地貌',
+  stops:[
+   {zh:'黛提瀑布',en:'Dettifoss',time:'10:00–11:00',icon:'~',desc:'水量歐洲第一，轟鳴震地。建議走西岸862號公路',dot:'d-t',tags:['瀑布','壯觀'],q:'Dettifoss waterfall Iceland'},
+   {zh:'米湖',en:'Mývatn Lake',time:'12:00–14:30',icon:'O',desc:'火山口湖，可租單車環湖約15km',dot:'d-p',tags:['湖泊','單車'],q:'Mývatn lake Iceland'},
+   {zh:'赫維爾硫磺地熱區',en:'Hverir Geothermal Area',time:'14:30–15:30',icon:'♨',desc:'橙黃色地面、沸騰泥漿、硫磺氣味，像踩上火星表面',dot:'d-c',tags:['地熱','打卡'],q:'Hverir geothermal area Iceland'},
+   {zh:'米湖天然温泉浴場',en:'Mývatn Nature Baths',time:'20:00–22:00',icon:'♨',desc:'北部藍湖，遊客少一半，晚上9–11點泡最美（白夜）。約$35 USD/人',dot:'d-a',tags:['溫泉','必試'],q:'Mývatn Nature Baths Iceland'},
+  ],
+  tip:'米湖夏季蚊子多得誇張！防蚊頭套 head net 在紀念品店有售，500 ISK，強烈建議買。',
+  rests:[
+   {name:'Vogafjós 農場餐廳',en:'Mývatn 湖邊 · 牛棚咖啡館',star:'獨特體驗',desc:'冰島最獨特的農場餐廳，建於牛棚之內，邊食飯邊透過玻璃窗看農場奶牛。全部使用自家農場食材：新鮮芝士、Skyr、煙燻羊肉。D6 午餐強烈推薦，係冰島獨有體驗。',price:'$25–40 USD/人',booking:false,tags:['午餐','農場菜']},
+   {name:'Gamli Bærinn 餐廳',en:'Mývatn 區',desc:'米湖區最受歡迎晚餐，供應本地魚類、羊肉及漢堡，環境輕鬆，價格合理。',price:'$25–35 USD/人',booking:false,tags:['晚餐']},
+  ],
+  smkt:'米湖遠離大城市，建議帶備足夠糧食，Reykjahlíð 小鎮有一間小超市可補給基本食材。'},
+
+ {tab:'D7',title:'Day 7  北岸阿克雷里  Akureyri',meta:'7月5日 · 北方首都',
+  stops:[
+   {zh:'眾神瀑布',en:'Goðafoss',time:'08:30–09:30',icon:'~',desc:'傳說異教神像被投入此瀑布，半圓形，可近距離站旁邊',dot:'d-t',tags:['瀑布','歷史'],q:'Godafoss waterfall Iceland'},
+   {zh:'胡薩維克賞鯨碼頭',en:'Húsavík Whale Watching',time:'11:00–14:00',icon:'~',desc:'6–7月旺季，座頭鯨出沒率高達95%。$80–100 USD/人，需提前預訂',dot:'d-p',tags:['賞鯨','必試'],q:'Husavik whale watching Iceland'},
+   {zh:'Brynja 雪糕店',en:'Brynja Ice Cream, Akureyri',time:'15:00–15:30',icon:'★',desc:'自1942年開業，全冰島公認最好吃雪糕，連總統都係常客，排隊都值得',dot:'d-a',tags:['必試','甜品'],q:'Brynja ice cream Akureyri Iceland'},
+   {zh:'阿克雷里市區',en:'Akureyri Town',time:'15:30–17:00',icon:'★',desc:'冰島第二大城，交通燈是紅心形狀。植物園夏季免費',dot:'d-a',tags:['城市','文化'],q:'Akureyri Iceland'},
+   {zh:'錫格盧峽灣',en:'Siglufjörður',time:'18:00–19:30',icon:'◈',desc:'冰島最北小鎮，昔日鯡魚之都，峽灣景色如畫',dot:'d-c',tags:['小鎮','峽灣'],q:'Siglufjörður Iceland'},
+  ],
+  tip:'Húsavík 賞鯨6–7月成功率極高，強烈推薦。Brynja 雪糕係D7必試。D7 在阿克雷里 Bonus 超市補齊往後兩日食材。',
+  rests:[
+   {name:'Brynja 雪糕店',en:'Akureyri 市中心',star:'冰島傳奇',desc:'自1942年開業，連冰島總統都係常客，公認全冰島最好吃雪糕。軟雪糕口感幼滑，多種配料選擇，排隊都值得，已計入行程時間。',price:'$5–8 USD/筒',booking:false,tags:['甜品','必試']},
+   {name:'Rub23 餐廳',en:'Akureyri 市中心',star:'強烈推薦',desc:'阿克雷里最出名高級餐廳，以日式乾式醃製技法處理北冰洋魚獲，鱈魚刺身、烤北極紅點鮭係招牌菜。D7 晚餐首選。',price:'$50–70 USD/人',booking:true,tags:['晚餐','融合菜']},
+   {name:'Strikið 景觀餐廳',en:'Akureyri 高樓層',desc:'俯瞰峽灣的景觀餐廳，供應冰島海鮮及肉類，比 Rub23 略低預算，適合有景觀的晚餐體驗。',price:'$35–55 USD/人',booking:false,tags:['晚餐','景觀']},
+  ],
+  smkt:'阿克雷里有 Bonus 及 Nettó 超市，係北部最大補給站。D7 晚補齊往後兩日食材，斯奈山半島沿途超市極少。'},
+
+ {tab:'D8',title:'Day 8  斯奈山半島  Snæfellsnes',meta:'7月6日 · 最美半島',
+  stops:[
+   {zh:'教會山',en:'Kirkjufell',time:'10:30–11:30',icon:'^',desc:'冰島最上鏡山峰，旁邊 Kirkjufellsfoss 小瀑布前後景完美',dot:'d-p',tags:['地標','打卡'],q:'Kirkjufell mountain Iceland'},
+   {zh:'斯奈菲爾冰川火山',en:'Snæfellsjökull Glacier',time:'12:30–14:00',icon:'*',desc:'《地心遊記》傳說入口，雲霧繚繞',dot:'d-c',tags:['冰川','文化'],q:'Snæfellsjökull glacier Iceland'},
+   {zh:'阿爾納爾斯塔匹海岸步道',en:'Arnarstapi to Hellnar Trail',time:'14:30–16:00',icon:'~',desc:'玄武岩拱門 + 海鳥群落，步道約1.5小時，終點 Hellnar 有 Fjöruhúsið 海邊咖啡館',dot:'d-t',tags:['徒步','海岸'],q:'Arnarstapi Iceland'},
+   {zh:'薩克斯霍爾火山口',en:'Saxhóll Crater',time:'16:30–17:15',icon:'^',desc:'小火山口，爬上頂部可俯瞰熔岩平原，約10分鐘可上',dot:'d-a',tags:['火山','短途'],q:'Saxhóll crater Iceland'},
+  ],
+  tip:'斯奈山半島地處偏西，建議 D8 住半島上或 Borgarnes。步道終點 Fjöruhúsið 咖啡館係全行程最值得一坐的咖啡館，必去。',
+  rests:[
+   {name:'Fjöruhúsið 海邊咖啡館',en:'Hellnar 步道終點 · 熔岩海岸',star:'最美咖啡館',desc:'Arnarstapi 至 Hellnar 步道終點，位於黑色熔岩海岸邊，窗外直望大西洋。自製蛋糕、鮮魚湯及三文治，質素出奇地好。全冰島最美咖啡館之一，步行1.5小時後在此歇息最享受。',price:'$15–25 USD/人',booking:false,tags:['下午茶','咖啡','必去']},
+   {name:'Narfeyrarstofa 餐廳',en:'Stykkishólmur 小鎮',desc:'斯奈山半島最值得的晚餐，當地捕撈扇貝及海鮮，食材每日直送。D8 宿 Stykkishólmur 的話首選。',price:'$45–65 USD/人',booking:true,tags:['晚餐','海鮮']},
+  ],
+  smkt:'斯奈山沿途超市極少，Grundarfjörður 及 Stykkishólmur 各有一間小超市，貨品有限。建議D7在阿克雷里或D8早上在 Borgarnes 補齊食材。'},
+
+ {tab:'D9',updated:true,isD9:true,title:'Day 9  返回雷市  Back to Reykjavík',meta:'7月7日 · 兩個方案，到時決定',
+  optA:{label:'方案 A · 雷克雅尼斯半島 Reykjanes Peninsula',
+   stops:[
+    {zh:'雷克雅尼斯地熱公園',en:'Reykjanes Geothermal Park',time:'10:30–11:30',icon:'♨',desc:'活躍地熱地帶，沸騰泥漿、蒸汽噴孔。出發前查 Fagradalsfjall 火山當日狀況',dot:'d-c',tags:['地熱','火山'],q:'Reykjanes Peninsula geothermal Iceland'},
+    {zh:'貢努赫維爾地熱區',en:'Gunnuhver Hot Springs',time:'11:30–12:15',icon:'♨',desc:'冰島最大泥漿鍋，蒸汽滾滾，橙黃色地貌，旁邊有燈塔',dot:'d-a',tags:['地熱'],q:'Gunnuhver hot springs Iceland'},
+    {zh:'哈夫納峽灣小鎮',en:'Hafnarfjörður',time:'14:00–16:30',icon:'★',desc:'傳說精靈居住地。晚餐選 Fjörukráin 維京主題餐廳（最後一晚大食慶祝）',dot:'d-p',tags:['小鎮','晚餐'],q:'Hafnarfjörður Iceland'},
+   ],
+   tip:'適合未夠喉地熱景觀的話選此方案。晚餐推薦 Fjörukráin 維京村落主題餐廳，最後一晚大食慶祝，建議提前訂座。'},
+  optB:{label:'方案 B · Inside the Volcano · Þríhnúkagígur',
+   stops:[
+    {zh:'藍山集合點',en:'Bláfjöll Base Camp, Þríhnúkagígur',time:'08:30–09:00',icon:'◈',desc:'距雷市約45分鐘車程，行程全長約5–6小時，必須提前預訂，約$400 USD/人',dot:'d-p',tags:['集合點','預訂必要'],q:'Þríhnúkagígur volcano Inside the Volcano Iceland'},
+    {zh:'火山內部探險',en:'Inside the Volcano — Þríhnúkagígur',time:'09:00–14:00',icon:'🌋',isNew:true,desc:'乘電梯降下120米進入火山岩漿室，全球唯一可進入火山內部的行程，岩壁色彩如調色板',dot:'d-t',tags:['火山內部','世界唯一','必去'],q:'Inside the Volcano Þríhnúkagígur Iceland'},
+    {zh:'哈夫納峽灣小鎮',en:'Hafnarfjörður',time:'15:30–17:30',icon:'★',desc:'行程結束後放鬆。晚餐選 Fjörukráin 維京主題餐廳，最後一晚大食慶祝',dot:'d-a',tags:['小鎮','晚餐'],q:'Hafnarfjörður Iceland'},
+   ],
+   tip:'方案 B 係旅程最特別體驗，全球只有冰島有。每人$400 USD，5月中至10月開放，每日名額有限，決定後立即預訂。'},
+  rests:[
+   {name:'Fjörukráin 維京主題餐廳',en:'Hafnarfjörður · 維京村落',star:'主題體驗',desc:'全冰島最出名主題餐廳，設於維京村落建築群內，員工穿著維京服裝，供應傳統北歐宴席：烤羊腿、燉鹿肉、黑麥麵包。週末有維京音樂現場表演。最後一晚大食慶祝，強烈推薦。',price:'$50–70 USD/人',booking:true,tags:['晚餐','維京主題']},
+   {name:'Von Mathús 餐廳',en:'Hafnarfjörður',desc:'本地人常去的地道餐廳，冰島家常菜及漢堡，環境輕鬆，不想大花費的晚餐選擇。',price:'$25–40 USD/人',booking:false,tags:['晚餐','地道菜']},
+  ]},
+
+ {tab:'D10',title:'Day 10  離境日  Departure',meta:'7月8日 · 17:15上機',
+  stops:[
+   {zh:'哈爾格林姆斯教堂頂樓',en:'Hallgrímskirkja Tower',time:'09:00–10:00',icon:'★',desc:'俯瞰雷克雅未克全城 + 海灣全景，票價約$5 USD，早上人少',dot:'d-p',tags:['城市','景觀'],q:'Hallgrímskirkja Reykjavik Iceland'},
+   {zh:'勞加韋格爾購物街',en:'Laugavegur Shopping Street',time:'10:00–13:00',icon:'◎',desc:'買冰島羊毛 lopapeysa、鹽漬甘草糖、Skyr 乳酪手信',dot:'d-a',tags:['購物','手信'],q:'Laugavegur shopping street Reykjavik'},
+   {zh:'N1 油站加油還車',en:'N1 Gas Station near Keflavík',time:'14:00–14:45',icon:'◆',desc:'還車前必須加滿油，否則補油費用約市價2–3倍',dot:'d-c',tags:['還車','重要'],q:'N1 gas station Keflavik airport Iceland'},
+   {zh:'凱夫拉維克國際機場',en:'Keflavík International Airport',time:'15:00–17:15',icon:'✈',desc:'最遲15:00到達，預留2小時辦理手續。免稅退稅（VAT）最高15%',dot:'d-t',tags:['離境'],q:'Keflavik International Airport Iceland'},
+  ],
+  tip:'還車前拍照記錄車身狀況，確保無新刮痕。油要加到 FULL，不接受半滿。旅途平安！',
+  rests:[
+   {name:'Bæjarins Beztu Pylsur 熱狗攤',en:'雷市碼頭旁 · 最後一條熱狗',star:'地標級',desc:'離開前最後一條冰島熱狗！自1937年開業的傳奇攤檔，一條 $3 USD，係最地道的冰島告別小食。',price:'$3 USD/條',booking:false,tags:['小食','必試']},
+   {name:'Grillmarkaðurinn 烤肉市場',en:'雷市市中心',desc:'如想最後一頓豐盛，主打冰島本地食材——冰島羊扒、北極紅點鮭、馴鹿肉，直接向農場採購。',price:'$60–90 USD/人',booking:true,tags:['午餐','扒房']},
+  ],
+  smkt:'D10 出發前清理行李箱剩餘食材，未食完的 Skyr 及零食可在機場候機時享用。'},
+];
+
+var tabs=document.getElementById('tabs');
+var cards=document.getElementById('cards');
+data.forEach(function(d,i){
+  var t=document.createElement('button');
+  t.className='tab'+(d.updated?' updated':'')+(i===0?' active':'');
+  t.textContent=d.tab;
+  t.onclick=(function(idx){return function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+    document.querySelectorAll('.card').forEach(function(x){x.classList.remove('show')});
+    tabs.querySelectorAll('.tab')[idx].classList.add('active');
+    document.getElementById('card'+idx).classList.add('show');
+  }})(i);
+  tabs.appendChild(t);
+
+  var c=document.createElement('div');
+  c.className='card'+(i===0?' show':'');
+  c.id='card'+i;
+
+  if(d.isD9){
+    var restHtml = d.rests ? restHTML(d.rests, d.smkt) : '';
+    c.innerHTML='<div class="day-title">'+d.title+' <span class="new-badge dual-badge">雙方案</span></div>'
+      +'<div class="day-meta">'+d.meta+'</div>'
+      +'<div class="opt-tabs">'
+      +'<button class="opt-btn active" onclick="showOpt('+i+',\'a\')">🌋 方案 A — 地熱火山</button>'
+      +'<button class="opt-btn b" onclick="showOpt('+i+',\'b\')">🔭 方案 B — 火山內部探險</button>'
+      +'</div>'
+      +'<div class="opt-panel show" id="pa'+i+'"><div class="opt-label">'+d.optA.label+'</div><div class="stops">'+d.optA.stops.map(stopHTML).join('')+'</div><div class="tip"><strong>貼士：</strong>'+d.optA.tip+'</div></div>'
+      +'<div class="opt-panel" id="pb'+i+'"><div class="opt-label">'+d.optB.label+'</div><div class="stops">'+d.optB.stops.map(stopHTML).join('')+'</div><div class="tip"><strong>貼士：</strong>'+d.optB.tip+'</div></div>'
+      + restHtml;
+  } else {
+    c.innerHTML='<div class="day-title">'+d.title+'</div><div class="day-meta">'+d.meta+'</div>'
+      +'<div class="stops">'+d.stops.map(stopHTML).join('')+'</div>'
+      +'<div class="tip"><strong>貼士：</strong>'+d.tip+'</div>'
+      +(d.rests ? restHTML(d.rests, d.smkt) : '');
+  }
+  cards.appendChild(c);
+});
+
+function showOpt(i,w){
+  var pa=document.getElementById('pa'+i),pb=document.getElementById('pb'+i);
+  var btns=document.querySelectorAll('#card'+i+' .opt-btn');
+  btns[0].classList.toggle('active',w==='a');
+  btns[1].classList.toggle('active',w==='b');
+  pa.classList.toggle('show',w==='a');
+  pb.classList.toggle('show',w==='b');
+}
+</script>
+</body>
+</html>
